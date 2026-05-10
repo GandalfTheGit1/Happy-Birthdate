@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feliz Cumpleaños</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,200;0,300;1,200;1,300&family=Jost:wght@100;200;300&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --gold: #c8b478;
+      --gold-dim: rgba(200, 180, 120, 0.45);
+      --gold-faint: rgba(200, 180, 120, 0.15);
+      --white: rgba(255, 248, 230, 0.92);
+      --white-dim: rgba(255, 248, 230, 0.5);
+      --white-faint: rgba(255, 248, 230, 0.18);
+      --bg: #020209;
+      --blue-star: rgba(160, 190, 255, 0.7);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* ─── CANVAS ─── */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── SECTIONS ─── */
+    section {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+    }
+
+    /* ─── HERO ─── */
+    #hero {
+      flex-direction: column;
+      text-align: center;
+      padding: 0 24px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Jost', sans-serif;
+      font-weight: 100;
+      font-size: 10px;
+      letter-spacing: 8px;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 1.8s ease 0.3s forwards;
+    }
+
+    .hero-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 200;
+      font-size: clamp(52px, 10vw, 130px);
+      color: var(--white);
+      line-height: 0.9;
+      letter-spacing: -2px;
+      opacity: 0;
+      animation: fadeUp 1.8s ease 0.7s forwards;
+    }
+
+    .hero-unit {
+      font-family: 'Jost', sans-serif;
+      font-weight: 100;
+      font-size: clamp(11px, 1.5vw, 14px);
+      letter-spacing: 7px;
+      color: var(--white-dim);
+      text-transform: uppercase;
+      margin-top: 18px;
+      opacity: 0;
+      animation: fadeUp 1.8s ease 1.1s forwards;
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeIn 2s ease 2.5s forwards;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, transparent, var(--gold-dim));
+      animation: lineDown 2s ease-in-out infinite;
+    }
+
+    .scroll-text {
+      font-size: 9px;
+      letter-spacing: 5px;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+    }
+
+    @keyframes lineDown {
+
+      0%,
+      100% {
+        transform: scaleY(1);
+        transform-origin: top;
+        opacity: 0.4;
+      }
+
+      50% {
+        opacity: 1;
+      }
+    }
+
+    /* ─── SCALE SECTIONS ─── */
+    .scale-section {
+      padding: 80px 24px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .scale-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .scale-inner.reverse {
+      direction: rtl;
+    }
+
+    .scale-inner.reverse>* {
+      direction: ltr;
+    }
+
+    .scale-text {}
+
+    .scale-tag {
+      font-size: 9px;
+      letter-spacing: 6px;
+      color: var(--gold-dim);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 1s ease, transform 1s ease;
+    }
+
+    .scale-tag.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scale-number {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 200;
+      font-size: clamp(40px, 7vw, 90px);
+      color: var(--white);
+      line-height: 1;
+      letter-spacing: -1px;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 1.2s ease 0.15s, transform 1.2s ease 0.15s;
+    }
+
+    .scale-number.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scale-unit {
+      font-size: 11px;
+      letter-spacing: 5px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 1s ease 0.25s, transform 1s ease 0.25s;
+    }
+
+    .scale-unit.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scale-body {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 200;
+      font-size: clamp(16px, 2.2vw, 22px);
+      color: var(--white-dim);
+      line-height: 1.8;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 1.2s ease 0.35s, transform 1.2s ease 0.35s;
+    }
+
+    .scale-body.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── CANVAS PANEL ─── */
+    .canvas-panel {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1;
+      max-width: 460px;
+      opacity: 0;
+      transform: scale(0.94);
+      transition: opacity 1.4s ease 0.2s, transform 1.4s ease 0.2s;
+    }
+
+    .canvas-panel.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .panel-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .panel-border {
+      position: absolute;
+      inset: -1px;
+      border: 0.5px solid var(--gold-faint);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold-faint), transparent);
+      margin: 0 auto;
+      max-width: 600px;
+    }
+
+    /* ─── FINAL SECTION ─── */
+    #final {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 24px;
+    }
+
+    .final-star {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--white);
+      margin: 0 auto 60px;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+      animation: starPulse 3s ease-in-out infinite;
+    }
+
+    .final-star.visible {
+      opacity: 1;
+    }
+
+    @keyframes starPulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 248, 230, 0);
+        opacity: 0.4;
+      }
+
+      50% {
+        box-shadow: 0 0 12px 4px rgba(255, 248, 230, 0.3);
+        opacity: 1;
+      }
+    }
+
+    .final-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 200;
+      font-size: clamp(18px, 3vw, 30px);
+      color: var(--white);
+      line-height: 1.9;
+      max-width: 680px;
+      margin-bottom: 64px;
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 1.8s ease 0.3s, transform 1.8s ease 0.3s;
+    }
+
+    .final-quote.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .final-rule {
+      width: 40px;
+      height: 0.5px;
+      background: var(--gold);
+      margin: 0 auto 48px;
+      opacity: 0;
+      transition: opacity 1.5s ease 0.8s, width 1.5s ease 0.8s;
+    }
+
+    .final-rule.visible {
+      opacity: 1;
+      width: 80px;
+    }
+
+    .final-birthday {
+      font-family: 'Jost', sans-serif;
+      font-weight: 100;
+      font-size: clamp(11px, 1.5vw, 14px);
+      letter-spacing: 12px;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 1.5s ease 1.2s;
+    }
+
+    .final-birthday.visible {
+      opacity: 1;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+
+      from {
+        opacity: 0;
+      }
+    }
+
+    /* ─── MOBILE ─── */
+    @media (max-width: 700px) {
+      .scale-inner {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .scale-inner.reverse {
+        direction: ltr;
+      }
+
+      .canvas-panel {
+        max-width: 100%;
+        aspect-ratio: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Fixed starfield canvas -->
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- ══════════════════════════════════════════ HERO -->
+  <section id="hero">
+    <p class="hero-eyebrow">Una perspectiva</p>
+    <h1 class="hero-number">2,000,000,000,000</h1>
+    <p class="hero-unit">galaxias en el universo observable</p>
+    <div class="scroll-cue">
+      <div class="scroll-line"></div>
+      <span class="scroll-text">descender</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════ S1: GALAXIAS -->
+  <section class="scale-section">
+    <div class="scale-inner">
+      <div class="scale-text">
+        <div class="scale-number obs-target">2 billones</div>
+        <div class="scale-unit obs-target">de galaxias</div>
+      </div>
+      <div class="canvas-panel obs-target">
+        <canvas class="panel-canvas" id="c-galaxies"></canvas>
+        <div class="panel-border"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════════ S2: VÍA LÁCTEA -->
+  <section class="scale-section">
+    <div class="scale-inner reverse">
+      <div class="scale-text">
+        <div class="scale-number obs-target">400.000 millones</div>
+        <div class="scale-unit obs-target">de estrellas</div>
+      </div>
+      <div class="canvas-panel obs-target">
+        <canvas class="panel-canvas" id="c-milkyway"></canvas>
+        <div class="panel-border"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════════ S3: SISTEMA SOLAR -->
+  <section class="scale-section">
+    <div class="scale-inner">
+      <div class="scale-text">
+        <div class="scale-number obs-target">8</div>
+        <div class="scale-unit obs-target">planetas en nuestro sistema</div>
+      </div>
+      <div class="canvas-panel obs-target">
+        <canvas class="panel-canvas" id="c-solar"></canvas>
+        <div class="panel-border"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════════════════════════ S4: HUMANIDAD -->
+  <section class="scale-section">
+    <div class="scale-inner reverse">
+      <div class="scale-text">
+        <div class="scale-number obs-target">7.000 millones</div>
+        <div class="scale-unit obs-target">de personas</div>
+      </div>
+      <div class="canvas-panel obs-target">
+        <canvas class="panel-canvas" id="c-humans"></canvas>
+        <div class="panel-border"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════ FINAL -->
+  <section id="final">
+    <div class="final-star obs-target"></div>
+    <p class="final-quote obs-target">
+      Con toda esa inmensidad dando vueltas,<br>
+      lo único que he querido tener cerca toda la vida es a ti.<br>
+      Me sorprende todo lo que hemos pasado, <br>
+      aún seguimos juntos, uno al lado del otro. <br>
+      Agradecido de todo lo que eres, valiente, <br>
+      expresiva, guerrera, inteligente <br>
+      y con un humor tan bizarro como el mío.<br>
+      No es que contigo lo quiero todo, es que sin ti no quiero nada.<br>
+    </p>
+    <div class="final-rule obs-target"></div>
+    <p class="final-birthday obs-target">Feliz cumpleaños</p>
+  </section>
+
+  <script>
+    // ─── BACKGROUND STARFIELD ───────────────────────────────────────────────────
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let bgStars = [];
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+
+    function initBgStars() {
+      bgStars = [];
+      const count = Math.floor((bgCanvas.width * bgCanvas.height) / 2000);
+      for (let i = 0; i < count; i++) {
+        bgStars.push({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          r: Math.random() * 0.8 + 0.1,
+          a: Math.random() * 0.5 + 0.1,
+          twinkle: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.01 + 0.003
+        });
+      }
+    }
+
+    function drawBg(t) {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      bgStars.forEach(s => {
+        s.twinkle += s.speed;
+        const alpha = s.a * (0.6 + 0.4 * Math.sin(s.twinkle));
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(255,248,230,${alpha})`;
+        bgCtx.fill();
+      });
+      requestAnimationFrame(drawBg);
+    }
+
+    resizeBg(); initBgStars(); drawBg(0);
+    window.addEventListener('resize', () => { resizeBg(); initBgStars(); });
+
+    // ─── PANEL: GALAXIES ────────────────────────────────────────────────────────
+    function initGalaxies(canvas) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.offsetWidth * devicePixelRatio;
+      const H = canvas.height = canvas.offsetHeight * devicePixelRatio;
+      canvas.style.width = canvas.offsetWidth + 'px';
+      canvas.style.height = canvas.offsetHeight + 'px';
+
+      const pts = [];
+      for (let i = 0; i < 500; i++) {
+        pts.push({
+          x: Math.random() * W, y: Math.random() * H,
+          r: (Math.random() * 1.4 + 0.2) * devicePixelRatio,
+          a: Math.random() * 0.85 + 0.1,
+          color: `hsl(${210 + Math.random() * 80},${15 + Math.random() * 65}%,${55 + Math.random() * 35}%)`,
+          vx: (Math.random() - 0.5) * 0.12,
+          vy: (Math.random() - 0.5) * 0.12,
+          tw: Math.random() * Math.PI * 2,
+          ts: Math.random() * 0.008 + 0.002
+        });
+      }
+
+      function draw() {
+        ctx.fillStyle = 'rgba(2,2,9,0.35)';
+        ctx.fillRect(0, 0, W, H);
+        pts.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          p.tw += p.ts;
+          if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+          if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.a * (0.6 + 0.4 * Math.sin(p.tw));
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // ─── PANEL: MILKY WAY ────────────────────────────────────────────────────────
+    function initMilkyWay(canvas) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.offsetWidth * devicePixelRatio;
+      const H = canvas.height = canvas.offsetHeight * devicePixelRatio;
+      canvas.style.width = canvas.offsetWidth + 'px';
+      canvas.style.height = canvas.offsetHeight + 'px';
+      const cx = W / 2, cy = H / 2;
+
+      const pts = [];
+      for (let i = 0; i < 1100; i++) {
+        const arm = Math.floor(Math.random() * 3);
+        const t = Math.random() * 5.5 + 0.4;
+        const spread = (Math.random() - 0.5) * 0.55;
+        const angle = t + arm * (Math.PI * 2 / 3) + spread;
+        const r = t * Math.min(W, H) * 0.09 + Math.random() * 14;
+        const warm = Math.random();
+        pts.push({
+          x: cx + Math.cos(angle) * r,
+          y: cy + Math.sin(angle) * r * 0.48,
+          r: (Math.random() * 1.8 + 0.2) * devicePixelRatio,
+          a: Math.random() * 0.9 + 0.1,
+          color: warm > 0.55
+            ? `hsl(${40 + Math.random() * 28}, 90%, ${72 + Math.random() * 22}%)`
+            : `hsl(${200 + Math.random() * 45}, 60%, ${68 + Math.random() * 25}%)`
+        });
+      }
+      for (let i = 0; i < 120; i++) {
+        const a = Math.random() * Math.PI * 2, r = Math.random() * 22 * devicePixelRatio;
+        pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.45, r: (Math.random() * 2.5 + 0.5) * devicePixelRatio, a: 0.95, color: 'hsl(48,95%,92%)' });
+      }
+
+      let rot = 0;
+      function draw() {
+        ctx.fillStyle = 'rgba(2,2,9,0.22)';
+        ctx.fillRect(0, 0, W, H);
+        rot += 0.0003;
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(rot); ctx.translate(-cx, -cy);
+        pts.forEach(p => {
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color; ctx.globalAlpha = p.a; ctx.fill();
+        });
+        ctx.restore(); ctx.globalAlpha = 1;
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 45 * devicePixelRatio);
+        g.addColorStop(0, 'rgba(255,240,180,0.16)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // ─── PANEL: SOLAR SYSTEM ─────────────────────────────────────────────────────
+    function initSolar(canvas) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.offsetWidth * devicePixelRatio;
+      const H = canvas.height = canvas.offsetHeight * devicePixelRatio;
+      canvas.style.width = canvas.offsetWidth + 'px';
+      canvas.style.height = canvas.offsetHeight + 'px';
+      const cx = W / 2, cy = H / 2;
+      const scale = Math.min(W, H) * devicePixelRatio;
+
+      const planets = [
+        { name: 'Mercurio', d: 0.095, r: 3, color: 'hsl(30,28%,62%)', speed: 0.022, angle: Math.random() * Math.PI * 2 },
+        { name: 'Venus', d: 0.15, r: 5, color: 'hsl(45,62%,68%)', speed: 0.016, angle: Math.random() * Math.PI * 2 },
+        { name: 'Tierra', d: 0.21, r: 6, color: 'hsl(210,62%,52%)', speed: 0.012, angle: Math.random() * Math.PI * 2 },
+        { name: 'Marte', d: 0.28, r: 4.5, color: 'hsl(15,68%,52%)', speed: 0.009, angle: Math.random() * Math.PI * 2 },
+        { name: 'Júpiter', d: 0.365, r: 12, color: 'hsl(30,48%,58%)', speed: 0.006, angle: Math.random() * Math.PI * 2 },
+        { name: 'Saturno', d: 0.44, r: 10, color: 'hsl(40,52%,62%)', speed: 0.004, angle: Math.random() * Math.PI * 2, ring: true },
+        { name: 'Urano', d: 0.50, r: 7.5, color: 'hsl(185,52%,62%)', speed: 0.002, angle: Math.random() * Math.PI * 2 },
+        { name: 'Neptuno', d: 0.55, r: 7, color: 'hsl(225,62%,52%)', speed: 0.0015, angle: Math.random() * Math.PI * 2 },
+      ].map(p => ({ ...p, dist: p.d * Math.min(W, H) * 0.88 }));
+
+      function draw() {
+        ctx.fillStyle = '#020209'; ctx.fillRect(0, 0, W, H);
+
+        planets.forEach(p => {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, p.dist, p.dist * 0.38, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(100,120,200,0.08)';
+          ctx.lineWidth = 0.5 * devicePixelRatio;
+          ctx.stroke();
+        });
+
+        const sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 28 * devicePixelRatio);
+        sg.addColorStop(0, 'rgba(255,245,180,1)');
+        sg.addColorStop(0.5, 'rgba(255,200,80,0.6)');
+        sg.addColorStop(1, 'rgba(255,160,0,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(cx, cy, 28 * devicePixelRatio, 0, Math.PI * 2); ctx.fill();
+
+        planets.forEach(p => {
+          p.angle += p.speed * 0.6;
+          const px = cx + Math.cos(p.angle) * p.dist;
+          const py = cy + Math.sin(p.angle) * p.dist * 0.38;
+          const pr = p.r * devicePixelRatio;
+          if (p.ring) {
+            ctx.beginPath();
+            ctx.ellipse(px, py, pr * 2.3, pr * 0.5, p.angle * 0.15, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(200,180,120,0.5)';
+            ctx.lineWidth = 2 * devicePixelRatio; ctx.stroke();
+          }
+          ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fillStyle = p.color; ctx.globalAlpha = 0.95; ctx.fill(); ctx.globalAlpha = 1;
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // ─── PANEL: HUMANS ───────────────────────────────────────────────────────────
+    function initHumans(canvas) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width = canvas.offsetWidth * devicePixelRatio;
+      const H = canvas.height = canvas.offsetHeight * devicePixelRatio;
+      canvas.style.width = canvas.offsetWidth + 'px';
+      canvas.style.height = canvas.offsetHeight + 'px';
+      const cx = W / 2, cy = H / 2;
+      const earthR = Math.min(W, H) * 0.14;
+
+      const pts = [];
+      for (let i = 0; i < 80; i++) {
+        const a = Math.random() * Math.PI * 2, r = Math.random() * earthR;
+        const land = Math.random() > 0.42;
+        pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, r: (Math.random() * 4 + 1.5) * devicePixelRatio, a: 0.9, color: land ? 'hsl(120,40%,38%)' : 'hsl(208,58%,46%)', vx: 0, vy: 0, tw: 0, ts: 0 });
+      }
+      for (let i = 0; i < 650; i++) {
+        const a = Math.random() * Math.PI * 2, r = earthR * 1.4 + Math.random() * Math.min(W, H) * 0.32;
+        pts.push({
+          x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r,
+          r: (Math.random() * 1.6 + 0.3) * devicePixelRatio,
+          a: Math.random() * 0.75 + 0.2,
+          color: `hsl(${Math.random() * 360},62%,72%)`,
+          vx: (Math.random() - 0.5) * 0.22, vy: (Math.random() - 0.5) * 0.22,
+          tw: Math.random() * Math.PI * 2, ts: Math.random() * 0.012 + 0.004
+        });
+      }
+
+      function draw() {
+        ctx.fillStyle = 'rgba(2,2,9,0.3)'; ctx.fillRect(0, 0, W, H);
+        pts.forEach(p => {
+          if (p.vx) { p.x += p.vx; p.y += p.vy; }
+          if (p.ts) { p.tw += p.ts; }
+          const alpha = p.ts ? p.a * (0.5 + 0.5 * Math.sin(p.tw)) : p.a;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color; ctx.globalAlpha = alpha; ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+        const eg = ctx.createRadialGradient(cx, cy, earthR * 0.6, cx, cy, earthR * 1.8);
+        eg.addColorStop(0, 'rgba(60,120,200,0.06)');
+        eg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = eg; ctx.fillRect(0, 0, W, H);
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    // ─── INTERSECTION OBSERVER ────────────────────────────────────────────────────
+    let panelsInitialized = { galaxies: false, milkyway: false, solar: false, humans: false };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.obs-target').forEach(el => el.classList.add('visible'));
+
+          const section = entry.target;
+          if (section.querySelector('#c-galaxies') && !panelsInitialized.galaxies) {
+            panelsInitialized.galaxies = true;
+            setTimeout(() => initGalaxies(document.getElementById('c-galaxies')), 100);
+          }
+          if (section.querySelector('#c-milkyway') && !panelsInitialized.milkyway) {
+            panelsInitialized.milkyway = true;
+            setTimeout(() => initMilkyWay(document.getElementById('c-milkyway')), 100);
+          }
+          if (section.querySelector('#c-solar') && !panelsInitialized.solar) {
+            panelsInitialized.solar = true;
+            setTimeout(() => initSolar(document.getElementById('c-solar')), 100);
+          }
+          if (section.querySelector('#c-humans') && !panelsInitialized.humans) {
+            panelsInitialized.humans = true;
+            setTimeout(() => initHumans(document.getElementById('c-humans')), 100);
+          }
+        }
+      });
+    }, { threshold: 0.18 });
+
+    document.querySelectorAll('.scale-section, #final').forEach(s => observer.observe(s));
+  </script>
+</body>
+
+</html>
